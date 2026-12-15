@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Painel de consulta de APIs abertas: nome, descrição, autenticação, custo e exemplo de uso de catálogos de APIs, dados BR, frete e rastreio.">
+  <title>Painel de APIs Abertas — controle e consulta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#topo" aria-label="Painel de APIs abertas — início">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0V8Z"/><path d="M12 17v5"/></svg>
+      </span>
+      <span><strong>Painel de APIs</strong><small>abertas · BR</small></span>
+    </a>
+    <nav class="topnav" aria-label="Navegação principal">
+      <a href="#catalogo">Catálogo</a>
+      <a href="#como-testar">Como testar</a>
+      <a href="#fontes">Fontes</a>
+    </nav>
+  </header>
+
+  <main id="topo" class="wrap">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="hero-kicker">Controle · Consulta · Exemplos prontos</p>
+        <h1>APIs abertas,<br>num painel só.</h1>
+        <p class="hero-lead">Nome, descrição do que cada API faz, se precisa de chave, quanto custa e um exemplo para copiar — dos catálogos mundiais de APIs aos dados de CNPJ, CEP, frete e rastreio do Brasil.</p>
+        <div class="hero-stats" aria-label="Resumo do catálogo">
+          <div><strong id="stat-total">9</strong><span>APIs listadas</span></div>
+          <div><strong id="stat-sem-chave">0</strong><span>sem chave para começar</span></div>
+          <div><strong>4</strong><span>categorias</span></div>
+        </div>
+      </div>
+      <aside class="console" aria-label="Exemplo de requisição">
+        <div class="console-bar"><span class="dot dot-r" aria-hidden="true"></span><span class="dot dot-y" aria-hidden="true"></span><span class="dot dot-g" aria-hidden="true"></span><span>consulta — terminal</span></div>
+        <pre><code><span class="tok-method">GET</span> https://brasilapi.com.br/api/cep/v1/01310100
+<span class="tok-dim"># resposta em JSON, direto do navegador
+# (BrasilAPI foi feita para ter CORS)</span>
+
+<span class="tok-method">GET</span> https://www.receitaws.com.br/v1/cnpj/11222333000181
+<span class="tok-dim"># grátis: 3 consultas/min · via backend (sem CORS)</span>
+
+<span class="tok-method">POST</span> /api/v0/calculator <span class="tok-dim"># SuperFrete · Bearer</span></code></pre>
+        <p class="console-note">Teste um CEP de verdade no card da BrasilAPI, mais abaixo.</p>
+      </aside>
+    </section>
+
+    <section id="catalogo" class="controls" aria-label="Buscar e filtrar APIs">
+      <div class="search-row">
+        <label class="search-box">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="sr-only">Buscar por nome, descrição ou tag</span>
+          <input id="busca" type="search" placeholder="Buscar nome, descrição, tag…  ( tecla / )" autocomplete="off">
+        </label>
+        <label class="sort-box">
+          <span>Ordenar</span>
+          <select id="ordem" aria-label="Ordenação">
+            <option value="ordem">Ordem da lista</option>
+            <option value="az">Nome A–Z</option>
+            <option value="za">Nome Z–A</option>
+          </select>
+        </label>
+      </div>
+      <div class="filter-row" role="group" aria-label="Filtrar por categoria">
+        <button type="button" class="chip is-active" data-categoria="todas" aria-pressed="true">Todas</button>
+        <button type="button" class="chip" data-categoria="catalogos" aria-pressed="false">Catálogos &amp; listas</button>
+        <button type="button" class="chip" data-categoria="dados-br" aria-pressed="false">Dados BR · CNPJ e CEP</button>
+        <button type="button" class="chip" data-categoria="logistica" aria-pressed="false">Frete &amp; logística</button>
+        <button type="button" class="chip" data-categoria="rastreio" aria-pressed="false">Rastreio</button>
+        <span class="filter-sep" aria-hidden="true"></span>
+        <button type="button" class="chip chip-acesso" data-acesso="sem-chave" aria-pressed="false">Sem chave p/ começar</button>
+        <button type="button" class="chip chip-acesso" data-acesso="favoritas" aria-pressed="false">Favoritas</button>
+      </div>
+      <p class="result-count" id="contador" aria-live="polite"></p>
+    </section>
+
+    <section aria-label="Lista de APIs">
+      <div id="grade" class="grid"></div>
+      <div id="vazio" class="empty" hidden>
+        <h2>Nada encontrado</h2>
+        <p>Nenhuma API bate com essa busca/filtro. Tente outro termo — nome, tag como “CNPJ”, “frete” ou “rastreio” — ou limpe os filtros.</p>
+        <button type="button" id="limpar" class="btn btn-dark">Limpar busca e filtros</button>
+      </div>
+    </section>
+
+    <section id="como-testar" class="info-grid">
+      <article class="info-card">
+        <h2>Como testar cada tipo</h2>
+        <ul>
+          <li><strong>Sem chave (BrasilAPI, listas públicas):</strong> dá para chamar do navegador e ver o JSON na hora — CORS liberado.</li>
+          <li><strong>Com chave (CNPJAPI, SuperFrete, Site Rastreio):</strong> a chave fica no seu <em>servidor/backend</em>, nunca no JavaScript da página. O painel mostra o exemplo com <code>SUA_CHAVE</code>.</li>
+          <li><strong>Com contrato/login (Correios CWS):</strong> cadastro Meu Correios para as públicas; privadas exigem contrato.</li>
+          <li><strong>Sem CORS (ReceitaWS):</strong> o navegador bloqueia a chamada direta. Faça a consulta pelo seu backend, que repassa para a ReceitaWS.</li>
+        </ul>
+      </article>
+      <article class="info-card">
+        <h2>Chaves com segurança</h2>
+        <ul>
+          <li>Nunca publique chave real em HTML/JS ou repositório.</li>
+          <li>Use variáveis de ambiente no servidor: <code>SUPERFRETE_TOKEN</code>, <code>WONCA_API_KEY</code> etc.</li>
+          <li>Respeite limites: ReceitaWS grátis = 3/min; BrasilAPI pede para não varrer cadastros em loop.</li>
+          <li>Chave CWS dos Correios vale até 180 dias e não deve ser compartilhada.</li>
+        </ul>
+      </article>
+    </section>
+
+    <footer id="fontes" class="footer">
+      <p><strong>Fontes oficiais usadas nesta lista:</strong>
+        <a href="https://github.com/public-apis/public-apis" target="_blank" rel="noopener">public-apis (GitHub)</a> ·
+        <a href="https://public-api-lists.github.io/public-api-lists/" target="_blank" rel="noopener">public-api-lists.github.io</a> ·
+        <a href="https://brasilapi.com.br" target="_blank" rel="noopener">brasilapi.com.br</a> ·
+        <a href="https://receitaws.com.br" target="_blank" rel="noopener">receitaws.com.br</a> ·
+        <a href="https://cnpjapi.com.br" target="_blank" rel="noopener">api.cnpjapi.com.br</a> ·
+        <a href="https://docs.menv.io/" target="_blank" rel="noopener">Melhor Envio (docs.menv.io)</a> ·
+        <a href="https://developers.superfrete.com" target="_blank" rel="noopener">developers.superfrete.com</a> ·
+        <a href="https://www.correios.com.br/atendimento/developers" target="_blank" rel="noopener">Correios Developers</a> ·
+        <a href="https://www.siterastreio.com.br/api" target="_blank" rel="noopener">siterastreio.com.br/api</a>
+      </p>
+      <p class="footer-note">Painel estático de consulta — não guarda nem envia chaves. Limites e preços mudam: confirme sempre na documentação oficial antes de integrar. <span id="ano"></span></p>
+    </footer>
+  </main>
+
+  <dialog id="detalhe" class="dialog" aria-labelledby="detalhe-titulo">
+    <form method="dialog" class="dialog-close-row">
+      <button class="btn btn-ghost" value="fechar" aria-label="Fechar detalhes">Fechar ✕</button>
+    </form>
+    <div id="detalhe-conteudo"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
